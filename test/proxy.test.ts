@@ -146,6 +146,19 @@ test('other paths pass through untouched', async (t) => {
   assert.deepEqual(verdicts(), []);
 });
 
+test('an app that timed out before the answer came did not find out', async (t) => {
+  const { proxy, upstream, verdicts } = await setup(t, { times: 0 }, { delayMs: 80 });
+  const signal = AbortSignal.timeout(20);
+  await fetch(`${proxy.url}/charges`, { method: 'POST', body: '{}', signal }).catch(() => {});
+  await sleep(150);
+  assert.equal(upstream.charges.length, 1);
+  assert.deepEqual(verdicts(), ['never-found-out']);
+  const lookup = AbortSignal.timeout(20);
+  await fetch(`${proxy.url}/charges/ch_1`, { signal: lookup }).catch(() => {});
+  await sleep(150);
+  assert.deepEqual(verdicts(), ['never-found-out']);
+});
+
 test('live keys are refused before anything is sent', async (t) => {
   const { charge, upstream } = await setup(t);
   const basic = (key: string) => `Basic ${Buffer.from(`${key}:`).toString('base64')}`;

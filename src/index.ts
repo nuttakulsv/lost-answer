@@ -77,7 +77,7 @@ export async function startLostAnswer(options: Options): Promise<LostAnswer> {
 
     if (method !== 'POST' || !path.includes(only)) {
       const answer = await forward();
-      operations.saw(path, answer.status, answer.body.toString());
+      if (!res.destroyed) operations.saw(path, answer.status, answer.body.toString());
       return reply(res, answer);
     }
 
@@ -97,6 +97,8 @@ export async function startLostAnswer(options: Options): Promise<LostAnswer> {
     };
     if (op.attempts.length > times) {
       const answer = await run();
+      // The app may have timed out while the provider was still working.
+      if (res.destroyed) return;
       attempt.answered = true;
       // A refund, for example, shows that the app knows about the charge.
       operations.saw(path, answer.status, answer.body.toString(), op);
