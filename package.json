@@ -1,0 +1,52 @@
+{
+  "name": "lost-answer",
+  "version": "0.1.0",
+  "description": "Your payment provider took the money and the answer got lost. Find out what your app does next.",
+  "license": "MIT",
+  "author": "Nuttakul Suvanich",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nuttakulsv/lost-answer.git"
+  },
+  "keywords": [
+    "idempotency",
+    "payments",
+    "fault-injection",
+    "chaos-testing",
+    "proxy",
+    "retry",
+    "double-charge",
+    "stripe",
+    "omise",
+    "testing"
+  ],
+  "type": "module",
+  "bin": {
+    "lost-answer": "dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,0 +1,65 @@
+# What HTTP clients do when the answer is lost
+
+One charge per client. The provider takes the money, the connection closes before the answer, and later attempts work. The provider is [a small fake](../test/provider.ts) that honours idempotency keys.
+
+"New" is the first request of a program. "Reused" sends a GET over the same connection first, as an app with a connection pool or a keep-alive handle does. "Any" means both gave the same result.
+
+| Client                                 | Connection | Requests sent | Same key | Charges | Verdict         |
+| -------------------------------------- | ---------- | ------------: | -------- | ------: | --------------- |
+| Node fetch                             | any        |             1 | no key   |       1 | never-found-out |
+| axios                                  | any        |             1 | no key   |       1 | never-found-out |
+| axios-retry, defaults                  | any        |             2 | no key   |       2 | done-twice      |
+| axios-retry, Idempotency-Key set       | any        |             2 | yes      |       1 | safe            |
+| got                                    | any        |             1 | no key   |       1 | never-found-out |
+| got, POST added to retry.methods       | any        |             2 | no key   |       2 | done-twice      |
+| ky                                     | any        |             1 | no key   |       1 | never-found-out |
+| ky, POST added to retry.methods        | any        |             2 | no key   |       2 | done-twice      |
+| undici RetryAgent                      | any        |             1 | no key   |       1 | never-found-out |
+| stripe-node                            | any        |             2 | yes      |       1 | safe            |
+| omise-node                             | any        |             1 | no key   |       1 | never-found-out |
+| Python requests                        | any        |             1 | no key   |       1 | never-found-out |
+| requests + urllib3 Retry               | any        |             1 | no key   |       1 | never-found-out |
+| requests + Retry(allowed_methods=None) | any        |             2 | no key   |       2 | done-twice      |
+| httpx, retries=3                       | any        |             1 | no key   |       1 | never-found-out |
+| stripe-python                          | any        |             1 | yes      |       1 | never-found-out |
+| stripe-python, max_network_retries=2   | any        |             2 | yes      |       1 | safe            |
+| Go net/http                            | any        |             1 | no key   |       1 | never-found-out |
+| Go net/http, Idempotency-Key set       | new        |             1 | yes      |       1 | never-found-out |
+| Go net/http, Idempotency-Key set       | reused     |             2 | yes      |       1 | safe            |
+| PHP curl                               | new        |             1 | no key   |       1 | never-found-out |
+| PHP curl                               | reused     |             2 | no key   |       2 | done-twice      |
+| PHP curl, Idempotency-Key set          | new        |             1 | yes      |       1 | never-found-out |
+| PHP curl, Idempotency-Key set          | reused     |             2 | yes      |       1 | safe            |
+| PHP curl, CURLOPT_FRESH_CONNECT        | any        |             1 | no key   |       1 | never-found-out |
+| Guzzle                                 | new        |             1 | no key   |       1 | never-found-out |
+| Guzzle                                 | reused     |             2 | no key   |       2 | done-twice      |
+| Java HttpClient                        | any        |             1 | no key   |       1 | never-found-out |
+| Java HttpURLConnection                 | any        |             2 | no key   |       2 | done-twice      |
+
+Measured on 23 December 2026 on macOS with Node 24.22, PHP 8.6.0 (libcurl 8.23.0), Python 3.15.3, Go 1.27.5 and OpenJDK 21. Package versions are in the lock files and [requirements.txt](requirements.txt).
+
+## Reading it
+
+- `never-found-out` is not a bug in the client. It reports an error, and the error is honest: nobody knows. The bug comes later, when the app turns that error into "payment failed".
+- `done-twice` with "success" is worse. The app has no sign that anything happened.
+- axios-retry's default condition retries network errors for every method, `POST` included.
+- libcurl resends on a reused connection that died without an answer. PHP's curl extension and Guzzle inherit that. `CURLOPT_FRESH_CONNECT` avoids the reuse. An idempotency key avoids the double charge.
+- Java's old `HttpURLConnection` resends a `POST` once. The newer `HttpClient` does not.
+- Go resends on a reused connection only if the request has an `Idempotency-Key` header, so the retry is safe exactly when it happens.
+- stripe-node adds a key to every `POST` and retried by default. stripe-python 17.2.0 added the key too, but retried only after setting `max_network_retries`.
+
+## Limits
+
+- Plain HTTP/1.1 and a connection that is closed cleanly. Timeouts, resets and HTTP/2 may behave differently.
+- omise-node has no port setting, so the survey adds the port to its requests. Nothing else is changed.
+- What the real Stripe and Omise do with a repeated key is not tested here.
+
+## Repeat it
+
+Needs Node 24, Python 3, PHP with curl, Composer, Go and a JDK.
+
+```bash
+cd survey
+npm run setup
+npm start          # VERBOSE=1 also prints what each client said
+```

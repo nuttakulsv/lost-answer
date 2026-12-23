@@ -1,0 +1,25 @@
+name: Survey
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['survey/**', 'src/**']
+
+permissions:
+  contents: read
+
+jobs:
+  survey:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run setup
+        working-directory: survey
+      - run: |
+          npm start --silent | tee -a "$GITHUB_STEP_SUMMARY"
+          php -r 'echo "\nPHP ", PHP_VERSION, ", libcurl ", curl_version()["version"], "\n";' | tee -a "$GITHUB_STEP_SUMMARY"
+        working-directory: survey
+        shell: bash

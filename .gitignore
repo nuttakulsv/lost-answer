@@ -1,0 +1,6 @@
+node_modules/
+dist/
+survey/.venv/
+survey/clients/guzzle/vendor/
+survey/clients/go/survey
+survey/clients/java/*.class
