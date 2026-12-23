@@ -35,7 +35,9 @@ I sent one charge through each client below and lost the first answer. None of t
 
 libcurl assumes that a reused connection which dies without an answer was already closed, and sends the request again on a new one. Its log says `Connection died, retrying a fresh connect`. Often that is right. When it is wrong, there are two charges and one success.
 
-The fix is the same everywhere: send an idempotency key that belongs to the order. With one, axios-retry and PHP curl still sent two requests, and the customer paid once. [All 29 rows, versions and how to repeat it](survey/README.md).
+The fix is the same everywhere: send an idempotency key that belongs to the order. With one, axios-retry and PHP curl still sent two requests, and the customer paid once. [All rows, versions and how to repeat it](survey/README.md).
+
+This behaviour is [documented or was reported years ago](survey/README.md#none-of-this-is-a-new-discovery). It is easy to miss, because nothing looks wrong from inside the app.
 
 ## Install
 
@@ -111,4 +113,4 @@ npm ci
 npm test
 ```
 
-An article in Thai tells the PHP story: [One charge became two, and nobody asked for a retry](docs/articles/curl-charged-twice.th.md). [Design notes](docs/design.md) explain how verdicts are made and what was left out. MIT licensed.
+Article: [One charge became two, and nobody asked for a retry](docs/articles/curl-charged-twice.md) ([ภาษาไทย](docs/articles/curl-charged-twice.th.md)). [Design notes](docs/design.md) explain how verdicts are made and what was left out. MIT licensed.
