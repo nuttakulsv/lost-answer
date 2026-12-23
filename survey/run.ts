@@ -13,6 +13,8 @@ const clients: [string, string[]][] = [
   ['axios', node('axios')],
   ['axios-retry, defaults', node('axios-retry')],
   ['axios-retry, Idempotency-Key set', node('axios-retry-key')],
+  ['retry-axios, defaults', node('retry-axios')],
+  ['p-retry around axios.post', node('p-retry')],
   ['got', node('got')],
   ['got, POST added to retry.methods', node('got-post')],
   ['ky', node('ky')],
@@ -34,6 +36,10 @@ const clients: [string, string[]][] = [
   ['Guzzle', php('guzzle')],
   ['Java HttpClient', java('HttpClient')],
   ['Java HttpURLConnection', java('HttpURLConnection')],
+  [
+    'Java HttpURLConnection, sun.net.http.retryPost=false',
+    ['java', '-Dsun.net.http.retryPost=false', ...java('HttpURLConnection').slice(1)],
+  ],
 ];
 execFileSync('go', ['build', '-o', 'survey', 'main.go'], { cwd: 'clients/go' });
 execFileSync('javac', ['Survey.java'], { cwd: 'clients/java' });

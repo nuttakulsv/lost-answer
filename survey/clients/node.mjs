@@ -29,6 +29,19 @@ const cases = {
     const headers = { 'idempotency-key': 'order-1' };
     return { get: () => client.get(url), pay: () => client.post(url, body, { headers }) };
   },
+  async 'retry-axios'() {
+    const { default: axios } = await import('axios');
+    const rax = await import('retry-axios');
+    const client = axios.create({ httpAgent: new http.Agent({ keepAlive: true }) });
+    rax.attach(client);
+    return { get: () => client.get(url), pay: () => client.post(url, body) };
+  },
+  async 'p-retry'() {
+    const { default: axios } = await import('axios');
+    const { default: pRetry } = await import('p-retry');
+    const client = axios.create({ httpAgent: new http.Agent({ keepAlive: true }) });
+    return { get: () => client.get(url), pay: () => pRetry(() => client.post(url, body)) };
+  },
   async got() {
     const { default: got } = await import('got');
     const client = got.extend({ agent: { http: new http.Agent({ keepAlive: true }) } });
