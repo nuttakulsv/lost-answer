@@ -62,4 +62,4 @@ npx lost-answer --target http://localhost:9000 -- npm test
 
 **ห้ามใช้กับเงินจริง** โปรแกรมปฏิเสธ live key ของ Stripe และ Omise แต่ไม่รู้จักรูปแบบ key ของทุกเจ้า
 
-[บันทึกการออกแบบ](docs/design.md) (อังกฤษ) · ใบอนุญาต [MIT](LICENSE)
+บทความ: [สั่งตัดเงินครั้งเดียว แต่ PHP ส่งไปสองครั้ง](docs/articles/curl-charged-twice.th.md) · [บันทึกการออกแบบ](docs/design.md) (อังกฤษ) · ใบอนุญาต [MIT](LICENSE)

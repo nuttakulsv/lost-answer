@@ -111,4 +111,4 @@ npm ci
 npm test
 ```
 
-[Design notes](docs/design.md) explain how verdicts are made and what was left out. MIT licensed.
+An article in Thai tells the PHP story: [One charge became two, and nobody asked for a retry](docs/articles/curl-charged-twice.th.md). [Design notes](docs/design.md) explain how verdicts are made and what was left out. MIT licensed.

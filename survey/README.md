@@ -36,7 +36,7 @@ One charge per client. The provider takes the money, the connection closes befor
 | Java HttpClient                        | any        |             1 | no key   |       1 | never-found-out |
 | Java HttpURLConnection                 | any        |             2 | no key   |       2 | done-twice      |
 
-Measured on 23 December 2026 on macOS with Node 24.22, PHP 8.6.0 (libcurl 8.23.0), Python 3.15.3, Go 1.27.5 and OpenJDK 21. Package versions are in the lock files and [requirements.txt](requirements.txt).
+Measured on 23 December 2026 on macOS with Node 24.22, PHP 8.6.0 (libcurl 8.23.0), Python 3.15.3, Go 1.27.5 and OpenJDK 21. Package versions are in the lock files and [requirements.txt](requirements.txt). A run on GitHub's Ubuntu machine the same day, with PHP 8.5.4 and libcurl 8.18.0, gave the same 29 rows.
 
 ## Reading it
 
